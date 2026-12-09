@@ -1,0 +1,18 @@
+# Local environment and deployment state
+.env*
+.local/
+.secrets-staging/
+kubeconfig*
+.DS_Store
+
+# Credentials, sealed manifests, and key material
+*secret*.yaml
+*secret*.yml
+*sealed*.yaml
+*sealed*.yml
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+!*.example.yaml
