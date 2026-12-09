@@ -3,14 +3,18 @@ kind: Application
 metadata:
   name: iot
   namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: pi-cluster
+    app.kubernetes.io/managed-by: argocd
 spec:
   project: default
   source:
     repoURL: https://github.com/ZaaWi/pi-mix.git
-    targetRevision: feat/db-ingestor
+    targetRevision: main
     path: k8s/
     directory:
       recurse: true
+      exclude: "*.example.yaml"
   destination:
     server: https://kubernetes.default.svc
     namespace: iot

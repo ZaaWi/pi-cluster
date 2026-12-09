@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: llm-router
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: pi-cluster
+    app.kubernetes.io/managed-by: argocd
+spec:
+  project: default
+  sources:
+    # Kustomize turns LiteLLM's config.yaml into its stable ConfigMap.
+    - repoURL: https://github.com/ZaaWi/llm-router.git
+      targetRevision: main
+      path: gateway/litellm
+    - repoURL: https://github.com/ZaaWi/llm-router.git
+      targetRevision: main
+      path: gateway/rbac
+      directory:
+        exclude: "*.example.yaml"
+    - repoURL: https://github.com/ZaaWi/llm-router.git
+      targetRevision: main
+      path: gateway/goproxy
+      directory:
+        include: "{deployment.yaml,service.yaml,networkpolicy.yaml}"
+        exclude: "*.example.yaml"
+    - repoURL: https://github.com/ZaaWi/llm-router.git
+      targetRevision: main
+      path: deploy/ollama
+      directory:
+        include: "{namespace.yaml,00-pvc.yaml,ollama.yaml}"
+        exclude: "*.example.yaml"
+    - repoURL: https://github.com/ZaaWi/llm-router.git
+      targetRevision: main
+      path: deploy/opencode
+      directory:
+        exclude: "*.example.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gateway
+  ignoreDifferences:
+    - kind: ConfigMap
+      name: litellm-config
+      namespace: gateway
+      jsonPointers: [/data]
+    # The operator can activate the reviewed cloud-egress overlay in place.
+    - group: networking.k8s.io
+      kind: NetworkPolicy
+      name: litellm-egress
+      namespace: gateway
+      jsonPointers: [/spec/egress]
+  syncPolicy:
+    syncOptions:
+      - RespectIgnoreDifferences=true

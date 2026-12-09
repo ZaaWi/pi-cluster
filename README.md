@@ -26,6 +26,30 @@ Traefik routes `argocd.pi` to Argo CD. For `grafana.pi`, the Ingress targets a s
 | [`monitoring/`](monitoring/) | Helm overrides, exported Grafana dashboards, host Compose configuration, and the Grafana Ingress. |
 | [`argocd/`](argocd/) | Argo CD install overlay, LAN Ingress, default AppProject, and Application definitions. |
 
-The database history came from a `pi-mix` subtree split. The import preserved authors, dates, and commit messages while removing credential manifests from every imported revision. The `database/secrets/` examples describe the private Secret inputs and are excluded from the Kustomize build.
+The database history came from a `pi-mix` subtree split. The import preserved authors, dates, and commit messages while removing credential manifests from every imported revision. The `database/sealed-secrets/` examples describe the private Secret inputs and are excluded from the Kustomize build.
 
-The database and IoT Applications continue to sync from `pi-mix`. The LAN DNS and monitoring Applications target the published `pi-cluster` repository and use manual sync for initial adoption. Host Grafana is managed with Docker Compose. Its dashboard JSON files can be imported into Grafana using the cluster Prometheus data source.
+## Argo CD applications
+
+The root Application at `argocd/app-of-apps.yaml` reads the eight child
+Applications from `argocd/apps/` on `main`.
+
+| Application | Source |
+| --- | --- |
+| `database`, `lan-dns`, `monitoring` | `pi-cluster` and the Prometheus community Helm chart |
+| `iot` | `pi-mix/k8s` |
+| `backops` | LabOps and integrations sources in `backops` |
+| `llm-router` | Gateway, Ollama and OpenCode sources in `llm-router` |
+| `dimora` | `dimora/k8s` |
+| `homelab-secrets` | Strict-scope SealedSecrets in the private repository |
+
+Directory sources exclude `*.example.yaml`. The integrations and LiteLLM
+Kustomize sources explicitly list their manifests and generate their code
+or configuration ConfigMaps.
+
+For initial adoption, register the private repository and verify the existing
+Namespaces and Secrets before syncing `homelab-secrets`. Sync `database`
+after the updated Redis ACL is healthy. Load the image tags declared in the
+Backops and Dimora Deployments on their assigned nodes before syncing those
+Applications. Use the pi-mix API release with the canonical cycle and rollup-health
+endpoints. Verify the ingestor has imported the legacy ledger before using the
+Backops cycle view. Host Grafana continues to run under Docker Compose.

@@ -3,12 +3,18 @@ kind: Application
 metadata:
   name: lan-dns
   namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: pi-cluster
+    app.kubernetes.io/managed-by: argocd
 spec:
   project: default
   source:
     repoURL: https://github.com/ZaaWi/pi-cluster.git
     targetRevision: main
     path: lan-dns
+    directory:
+      include: "{namespace.yaml,configmap.yaml,deployment.yaml,service.yaml,servicemonitor.yaml}"
+      exclude: "*.example.yaml"
   destination:
     server: https://kubernetes.default.svc
     namespace: lan-dns

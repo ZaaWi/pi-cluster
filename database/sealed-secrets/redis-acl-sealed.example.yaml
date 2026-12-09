@@ -1,0 +1,17 @@
+# Redis uses static integrations:* and backops:* ACL entries.
+# Seal the live ACL with the private homelab-secrets tooling.
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+  name: redis-acl
+  namespace: database
+spec:
+  encryptedData:
+    users.acl: "<SEALED_REDIS_USERS_ACL>"
+  template:
+    metadata:
+      name: redis-acl
+      namespace: database
+    type: Opaque

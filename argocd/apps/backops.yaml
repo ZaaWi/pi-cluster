@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: backops
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: pi-cluster
+    app.kubernetes.io/managed-by: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/ZaaWi/backops.git
+      targetRevision: main
+      path: labops
+      directory:
+        include: "{namespace.yaml,rbac.yaml,deployment.yaml,service.yaml,networkpolicy.yaml,ingress.yaml}"
+        exclude: "*.example.yaml"
+    - repoURL: https://github.com/ZaaWi/backops.git
+      targetRevision: main
+      path: labops/database
+      directory:
+        include: gateway-config-schema.yaml
+        exclude: "*.example.yaml"
+    # Kustomize generates the ConfigMaps that mount the integrations code.
+    - repoURL: https://github.com/ZaaWi/backops.git
+      targetRevision: main
+      path: deploy/integrations
+    - repoURL: https://github.com/ZaaWi/backops.git
+      targetRevision: main
+      path: deploy/integrations
+      directory:
+        include: signal-bot-llms-rbac.yaml
+        exclude: "*.example.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: labops
+  ignoreDifferences:
+    - kind: ConfigMap
+      name: signal-bot-config
+      namespace: integrations
+      jsonPointers: [/data]
+  syncPolicy:
+    syncOptions:
+      - RespectIgnoreDifferences=true

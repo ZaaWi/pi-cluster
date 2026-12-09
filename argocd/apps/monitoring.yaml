@@ -3,6 +3,9 @@ kind: Application
 metadata:
   name: monitoring
   namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: pi-cluster
+    app.kubernetes.io/managed-by: argocd
 spec:
   project: default
   sources:
@@ -17,6 +20,9 @@ spec:
       targetRevision: main
       ref: values
       path: monitoring
+      directory:
+        include: grafana-ingress.yaml
+        exclude: "*.example.yaml"
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
