@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: coredns-lan
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  namespaceSelector:
+    matchNames:
+      - lan-dns
+  selector:
+    matchLabels:
+      app: coredns-lan
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s

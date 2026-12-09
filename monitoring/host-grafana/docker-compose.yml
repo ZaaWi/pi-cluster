@@ -1,0 +1,12 @@
+name: monitoring
+services:
+  grafana:
+    container_name: grafana
+    image: grafana/grafana:13.0.1
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+volumes:
+  grafana-data:

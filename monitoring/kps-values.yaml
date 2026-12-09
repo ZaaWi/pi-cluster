@@ -1,0 +1,93 @@
+alertmanager:
+  enabled: false
+
+defaultRules:
+  rules:
+    etcd: false
+
+grafana:
+  enabled: false
+
+kubeEtcd:
+  enabled: false
+
+nodeExporter:
+  enabled: true
+
+prometheus-node-exporter:
+  service:
+    port: 9101
+    targetPort: 9101
+  prometheus:
+    monitor:
+      relabelings:
+        - action: replace
+          sourceLabels: [__meta_kubernetes_pod_node_name]
+          targetLabel: nodename
+
+kubelet:
+  serviceMonitor:
+    cAdvisorInterval: 30s
+    metricRelabelings: &dropKubeletDuplicates
+      - action: drop
+        sourceLabels: [__name__]
+        regex: 'apiserver_.*|etcd_.*|.*_bucket'
+    probesMetricRelabelings: *dropKubeletDuplicates
+    resourceMetricRelabelings: *dropKubeletDuplicates
+    cAdvisorMetricRelabelings:
+      - action: drop
+        sourceLabels: [__name__]
+        regex: 'apiserver_.*|etcd_.*|.*_bucket'
+      # Keep the chart's cAdvisor exclusions when overriding this list.
+      - action: drop
+        sourceLabels: [__name__]
+        regex: 'container_cpu_(cfs_throttled_seconds_total|load_average_10s|system_seconds_total|user_seconds_total)'
+      - action: drop
+        sourceLabels: [__name__]
+        regex: 'container_fs_(io_current|io_time_seconds_total|io_time_weighted_seconds_total|reads_merged_total|sector_reads_total|sector_writes_total|writes_merged_total)'
+      - action: drop
+        sourceLabels: [__name__]
+        regex: 'container_memory_(mapped_file|swap)'
+      - action: drop
+        sourceLabels: [__name__]
+        regex: 'container_(file_descriptors|tasks_state|threads_max)'
+      - action: drop
+        sourceLabels: [__name__, scope]
+        regex: 'container_memory_failures_total;hierarchy'
+      - action: drop
+        sourceLabels: [__name__, interface]
+        regex: 'container_network_.*;(cali|cilium|cni|lxc|nodelocaldns|tunl).*'
+      - action: drop
+        sourceLabels: [__name__]
+        regex: 'container_spec.*'
+      - action: drop
+        sourceLabels: [id, pod]
+        regex: '.+;'
+
+kubeApiServer:
+  serviceMonitor:
+    metricRelabelings:
+      - action: drop
+        sourceLabels: [__name__]
+        regex: '.*_bucket'
+
+prometheus:
+  prometheusSpec:
+    nodeSelector:
+      kubernetes.io/hostname: vaio-server
+    resources:
+      limits:
+        memory: 700Mi
+      requests:
+        cpu: 100m
+        memory: 300Mi
+    retention: 60d
+    retentionSize: 25GB
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 30Gi

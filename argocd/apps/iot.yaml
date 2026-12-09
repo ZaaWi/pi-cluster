@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: iot
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ZaaWi/pi-mix.git
+    targetRevision: feat/db-ingestor
+    path: k8s/
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: iot
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: api-server
+      namespace: iot
+      jqPathExpressions:
+        - '.spec.template.spec.containers[] | select(.name == "api-server") | .image'
+        - '.spec.template.spec.containers[] | select(.name == "api-server") | .env[]? | select(.name == "CUDY_BILLING_TZ")'
+    - group: apps
+      kind: Deployment
+      name: ingestor
+      namespace: database
+      jqPathExpressions:
+        - '.spec.template.spec.containers[] | select(.name == "ingestor") | .image'
+    - group: apps
+      kind: Deployment
+      name: dashboard
+      namespace: iot
+      jqPathExpressions:
+        - '.spec.template.spec.containers[] | select(.name == "dashboard") | .image'
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
