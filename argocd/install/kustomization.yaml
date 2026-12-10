@@ -10,7 +10,7 @@ replicas:
   - name: argocd-notifications-controller
     count: 0
   - name: argocd-applicationset-controller
-    count: 0
+    count: 1
 patches:
   - target:
       kind: Deployment

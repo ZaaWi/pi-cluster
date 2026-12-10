@@ -24,32 +24,33 @@ Traefik routes `argocd.pi` to Argo CD. For `grafana.pi`, the Ingress targets a s
 | [`database/`](database/) | PostgreSQL, Redis, storage, backups, network policies, and credential examples. Kustomize includes the deployable resources. |
 | [`lan-dns/`](lan-dns/) | CoreDNS deployment, LoadBalancer, and Prometheus ServiceMonitor. |
 | [`monitoring/`](monitoring/) | Helm overrides, exported Grafana dashboards, host Compose configuration, and the Grafana Ingress. |
-| [`argocd/`](argocd/) | Argo CD install overlay, LAN Ingress, default AppProject, and Application definitions. |
+| [`argocd/`](argocd/) | Argo CD install overlay, LAN Ingress, AppProjects, Applications, and the app ApplicationSet. |
+| [`namespaces/`](namespaces/) | App namespace labels, quotas, default container resources, and default-deny network policies. |
+| [`docs/`](docs/) | [Conventions](docs/CONVENTIONS.md) and the [cutover runbook](docs/CUTOVER_RUNBOOK.md). |
 
 The database history came from a `pi-mix` subtree split. The import preserved authors, dates, and commit messages while removing credential manifests from every imported revision. The `database/sealed-secrets/` examples describe the private Secret inputs and are excluded from the Kustomize build.
 
 ## Argo CD applications
 
-The root Application at `argocd/app-of-apps.yaml` reads the eight child
-Applications from `argocd/apps/` on `main`.
+The root Application at `argocd/app-of-apps.yaml` reads the platform
+Applications, AppProjects, and `app-repos` ApplicationSet from `argocd/apps/`
+on `main`.
 
 | Application | Source |
 | --- | --- |
 | `database`, `lan-dns`, `monitoring` | `pi-cluster` and the Prometheus community Helm chart |
-| `iot` | `pi-mix/k8s` |
-| `backops` | LabOps and integrations sources in `backops` |
+| `namespace-baselines` | `pi-cluster/namespaces` |
+| `pi-mix` | `pi-mix/k8s` |
+| `backops` | LabOps and integrations sources in `pi-backops` |
 | `llm-router` | Gateway, Ollama and OpenCode sources in `llm-router` |
 | `dimora` | `dimora/k8s` |
-| `homelab-secrets` | Strict-scope SealedSecrets in the private repository |
+| `pi-cluster-vault` | Strict-scope SealedSecrets in the private repository |
 
 Directory sources exclude `*.example.yaml`. The integrations and LiteLLM
 Kustomize sources explicitly list their manifests and generate their code
 or configuration ConfigMaps.
 
-For initial adoption, register the private repository and verify the existing
-Namespaces and Secrets before syncing `homelab-secrets`. Sync `database`
-after the updated Redis ACL is healthy. Load the image tags declared in the
-Backops and Dimora Deployments on their assigned nodes before syncing those
-Applications. Use the pi-mix API release with the canonical cycle and rollup-health
-endpoints. Verify the ingestor has imported the legacy ledger before using the
-Backops cycle view. Host Grafana continues to run under Docker Compose.
+Use the runbook to adopt the vault and move applications into their target
+namespaces with manual sync. The application sources require reviewed
+namespace and dependency updates before workload sync. Host Grafana runs under
+Docker Compose.

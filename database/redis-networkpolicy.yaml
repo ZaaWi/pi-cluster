@@ -22,6 +22,9 @@ spec:
     - namespaceSelector:
         matchLabels:
           homelab/database-access: 'true'
+    - namespaceSelector:
+        matchLabels:
+          zaawi.github.io/redis-access: 'true'
     ports:
     - protocol: TCP
       port: 6379

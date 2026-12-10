@@ -7,14 +7,12 @@ metadata:
     app.kubernetes.io/part-of: pi-cluster
     app.kubernetes.io/managed-by: argocd
 spec:
-  project: default
+  project: platform
   source:
     repoURL: https://github.com/ZaaWi/pi-cluster.git
     targetRevision: main
     path: database
-    directory:
-      include: "{namespace.yaml,postgres.yaml,postgres-service.yaml,postgres-data.yaml,postgres-backup.yaml,postgres-networkpolicy.yaml,redis.yaml,redis-networkpolicy.yaml}"
-      exclude: "*.example.yaml"
   destination:
     server: https://kubernetes.default.svc
     namespace: database
+  syncPolicy: {}

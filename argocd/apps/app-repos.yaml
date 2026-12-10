@@ -1,0 +1,71 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: app-repos
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: [missingkey=error]
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  generators:
+    - list:
+        elements:
+          # Each source must render in the target namespace before its manual sync.
+          - name: pi-mix
+            repoURL: https://github.com/ZaaWi/pi-mix.git
+            sources:
+              - path: k8s
+                directory:
+                  recurse: true
+                  exclude: "{*.example.yaml,**/*.example.yaml,namespace.yaml,**/namespace.yaml}"
+          - name: backops
+            repoURL: https://github.com/ZaaWi/pi-backops.git
+            sources:
+              - path: labops
+                directory:
+                  include: "{rbac.yaml,deployment.yaml,service.yaml,networkpolicy.yaml,ingress.yaml}"
+              - path: deploy/integrations
+          - name: llm-router
+            repoURL: https://github.com/ZaaWi/llm-router.git
+            sources:
+              - path: gateway/litellm
+              - path: gateway/rbac
+                directory:
+                  exclude: "*.example.yaml"
+              - path: deploy/ollama
+                directory:
+                  include: "{00-pvc.yaml,ollama.yaml}"
+              - path: deploy/opencode
+                directory:
+                  exclude: "*.example.yaml"
+          - name: dimora
+            repoURL: https://github.com/ZaaWi/dimora.git
+            sources:
+              - path: k8s
+                directory:
+                  include: "{deployment.yaml,service.yaml,networkpolicy.yaml,ingress.yaml}"
+  template:
+    metadata:
+      name: '{{ .name }}'
+      namespace: argocd
+      labels:
+        app.kubernetes.io/part-of: pi-cluster
+        app.kubernetes.io/managed-by: argocd
+    spec:
+      project: apps
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{ .name }}'
+      syncPolicy: {}
+  templatePatch: |
+    spec:
+      sources:
+    {{- range .sources }}
+        - repoURL: {{ $.repoURL | toJson }}
+          targetRevision: main
+          path: {{ .path | toJson }}
+    {{- with (index . "directory") }}
+          directory: {{ . | toJson }}
+    {{- end }}
+    {{- end }}

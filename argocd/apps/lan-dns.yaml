@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/part-of: pi-cluster
     app.kubernetes.io/managed-by: argocd
 spec:
-  project: default
+  project: platform
   source:
     repoURL: https://github.com/ZaaWi/pi-cluster.git
     targetRevision: main

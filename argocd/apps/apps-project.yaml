@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  sourceRepos:
+    - https://github.com/ZaaWi/pi-mix.git
+    - https://github.com/ZaaWi/pi-backops.git
+    - https://github.com/ZaaWi/llm-router.git
+    - https://github.com/ZaaWi/dimora.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: pi-mix
+    - server: https://kubernetes.default.svc
+      namespace: backops
+    - server: https://kubernetes.default.svc
+      namespace: llm-router
+    - server: https://kubernetes.default.svc
+      namespace: dimora
+  clusterResourceWhitelist: []

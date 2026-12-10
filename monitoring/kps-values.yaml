@@ -73,6 +73,8 @@ kubeApiServer:
 
 prometheus:
   prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
     nodeSelector:
       kubernetes.io/hostname: vaio-server
     resources:

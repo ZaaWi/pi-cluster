@@ -1,20 +1,20 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: dimora
+  name: pi-cluster-vault
   namespace: argocd
   labels:
     app.kubernetes.io/part-of: pi-cluster
     app.kubernetes.io/managed-by: argocd
 spec:
-  project: default
+  project: platform
   source:
-    repoURL: https://github.com/ZaaWi/dimora.git
+    repoURL: git@github.com:ZaaWi/pi-cluster-vault.git
     targetRevision: main
-    path: k8s
-    directory:
-      include: "{namespace.yaml,deployment.yaml,service.yaml,networkpolicy.yaml,ingress.yaml}"
-      exclude: "*.example.yaml"
+    path: .
   destination:
     server: https://kubernetes.default.svc
-    namespace: home-keep
+    namespace: database
+  syncPolicy:
+    syncOptions:
+      - SkipDryRunOnMissingResource=true
