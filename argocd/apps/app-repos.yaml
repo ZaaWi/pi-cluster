@@ -42,13 +42,14 @@ spec:
           prune: false
           selfHeal: false
   templatePatch: |
-    spec:
     {{- if eq .name "pi-mix" }}
+    spec:
       source:
         directory:
           recurse: true
           exclude: "{*.example.yaml,**/*.example.yaml,namespace.yaml,**/namespace.yaml}"
     {{- else if eq .name "dimora" }}
+    spec:
       source:
         kustomize:
           namespace: dimora
@@ -92,6 +93,7 @@ spec:
                   path: /metadata/annotations/traefik.ingress.kubernetes.io~1router.priority
                   value: "100"
     {{- else if eq .name "llm-router" }}
+    spec:
       syncPolicy:
         syncOptions:
           - RespectIgnoreDifferences=true
@@ -101,4 +103,6 @@ spec:
           namespace: llm-router
           jsonPointers:
             - /data/config.yaml
+    {{- else }}
+    {}
     {{- end }}
