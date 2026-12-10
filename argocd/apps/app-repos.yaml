@@ -29,16 +29,7 @@ spec:
           - name: llm-router
             repoURL: https://github.com/ZaaWi/llm-router.git
             sources:
-              - path: gateway/litellm
-              - path: gateway/rbac
-                directory:
-                  exclude: "*.example.yaml"
-              - path: deploy/ollama
-                directory:
-                  include: "{00-pvc.yaml,ollama.yaml}"
-              - path: deploy/opencode
-                directory:
-                  exclude: "*.example.yaml"
+              - path: k8s
           - name: dimora
             repoURL: https://github.com/ZaaWi/dimora.git
             sources:
@@ -60,6 +51,12 @@ spec:
       syncPolicy: {}
   templatePatch: |
     spec:
+    {{- if eq .name "llm-router" }}
+      source:
+        repoURL: {{ .repoURL | toJson }}
+        targetRevision: main
+        path: k8s
+    {{- else }}
       sources:
     {{- range .sources }}
         - repoURL: {{ $.repoURL | toJson }}
@@ -68,4 +65,20 @@ spec:
     {{- with (index . "directory") }}
           directory: {{ . | toJson }}
     {{- end }}
+    {{- end }}
+    {{- end }}
+    {{- if eq .name "llm-router" }}
+      syncPolicy:
+        automated:
+          enabled: false
+          prune: false
+          selfHeal: false
+        syncOptions:
+          - RespectIgnoreDifferences=true
+      ignoreDifferences:
+        - kind: ConfigMap
+          name: litellm-config
+          namespace: llm-router
+          jsonPointers:
+            - /data/config.yaml
     {{- end }}
