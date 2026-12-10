@@ -4,4 +4,5 @@ resources:
   - pi-mix.yaml
   - backops.yaml
   - llm-router.yaml
+  - llm-router-opencode-access.yaml
   - dimora.yaml
