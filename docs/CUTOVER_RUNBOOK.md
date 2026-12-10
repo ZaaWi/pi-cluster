@@ -176,6 +176,38 @@ at `https://github.com/ZaaWi/pi-backops.git` and targets the `backops` namespace
    of the window, review the `kps` diff and confirm Prometheus discovers the
    intended ServiceMonitors across the target namespaces.
 
+## Root Application adoption and post-cutover checks
+
+1. Capture live Application UIDs, sources, sync policies and ownership. Record
+   the Redis and PostgreSQL pod UIDs, start times and restart counts, and capture
+   Secret, SealedSecret and PVC identities using metadata only.
+2. Compare `argocd/apps` with the live Applications. Confirm the ApplicationSet
+   generates the existing names, destinations and workload manifests. Start
+   the ApplicationSet controller with `create-update` and keep child resource
+   preservation enabled. Review the root diff, then manually sync the root with
+   pruning disabled. Keep sync manual for the children during adoption.
+3. Verify each adopted Application against its published source. Check for
+   unwanted deletions or replacements, including the workload and Secret UIDs
+   recorded above. Sync namespace baselines after reviewing their diff and keep
+   DNS and monitoring sync manual until their existing installations have been
+   reviewed. When the adopted apps are healthy and the identity checks pass,
+   enable root auto-sync with pruning disabled. Leave workload and vault sync
+   manual.
+4. Verify the nodes, workload readiness, NetworkPolicy enforcement, vault
+   SealedSecret conditions and the suspended `llm-router/iot-report` CronJob.
+   Verify the four `/var/backups/step-4*.json` files on `the-bear` by checking
+   file size, `root:root` ownership and mode `0600` without reading contents.
+5. Keep `iot/api-server` as an `ExternalName` to
+   `api-server.pi-mix.svc.cluster.local` on port 8080 while Dimora's
+   `home-keep` Deployment uses `api-server.iot.svc.cluster.local`. Move
+   Dimora's URL through its deployment source and test the canonical endpoint
+   before removing the shim. Handle the two retained IoT metrics PVCs
+   separately from the DNS shim.
+6. Check the target of `labops-cert-renew.service` on `the-bear` and
+   validate the timer. The `backops/labops-tls` Secret is owned by a
+   SealedSecret in `pi-cluster-vault`. Preserve its ownership when arranging
+   certificate renewal.
+
 ## Retained-PV rebind
 
 Use this procedure for Signal, OpenCode and Ollama. Record the source claim's

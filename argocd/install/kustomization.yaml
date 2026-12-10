@@ -19,3 +19,10 @@ patches:
       - op: add
         path: /spec/template/spec/containers/0/args/-
         value: --insecure
+  - target:
+      kind: Deployment
+      name: argocd-applicationset-controller
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --policy=create-update

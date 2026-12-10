@@ -7,35 +7,19 @@ spec:
   goTemplate: true
   goTemplateOptions: [missingkey=error]
   syncPolicy:
+    applicationsSync: create-update
     preserveResourcesOnDeletion: true
   generators:
     - list:
         elements:
-          # Each source must render in the target namespace before its manual sync.
           - name: pi-mix
             repoURL: https://github.com/ZaaWi/pi-mix.git
-            sources:
-              - path: k8s
-                directory:
-                  recurse: true
-                  exclude: "{*.example.yaml,**/*.example.yaml,namespace.yaml,**/namespace.yaml}"
           - name: backops
             repoURL: https://github.com/ZaaWi/pi-backops.git
-            sources:
-              - path: labops
-                directory:
-                  include: "{rbac.yaml,deployment.yaml,service.yaml,networkpolicy.yaml,ingress.yaml}"
-              - path: deploy/integrations
           - name: llm-router
             repoURL: https://github.com/ZaaWi/llm-router.git
-            sources:
-              - path: k8s
           - name: dimora
             repoURL: https://github.com/ZaaWi/dimora.git
-            sources:
-              - path: k8s
-                directory:
-                  include: "{deployment.yaml,service.yaml,networkpolicy.yaml,ingress.yaml}"
   template:
     metadata:
       name: '{{ .name }}'
@@ -48,31 +32,67 @@ spec:
       destination:
         server: https://kubernetes.default.svc
         namespace: '{{ .name }}'
-      syncPolicy: {}
-  templatePatch: |
-    spec:
-    {{- if eq .name "llm-router" }}
       source:
-        repoURL: {{ .repoURL | toJson }}
+        repoURL: '{{ .repoURL }}'
         targetRevision: main
         path: k8s
-    {{- else }}
-      sources:
-    {{- range .sources }}
-        - repoURL: {{ $.repoURL | toJson }}
-          targetRevision: main
-          path: {{ .path | toJson }}
-    {{- with (index . "directory") }}
-          directory: {{ . | toJson }}
-    {{- end }}
-    {{- end }}
-    {{- end }}
-    {{- if eq .name "llm-router" }}
       syncPolicy:
         automated:
           enabled: false
           prune: false
           selfHeal: false
+  templatePatch: |
+    spec:
+    {{- if eq .name "pi-mix" }}
+      source:
+        directory:
+          recurse: true
+          exclude: "{*.example.yaml,**/*.example.yaml,namespace.yaml,**/namespace.yaml}"
+    {{- else if eq .name "dimora" }}
+      source:
+        kustomize:
+          namespace: dimora
+          patches:
+            - patch: |
+                apiVersion: v1
+                kind: Namespace
+                metadata:
+                  name: home-keep
+                $patch: delete
+            - target:
+                group: networking.k8s.io
+                version: v1
+                kind: Ingress
+                name: home-keep
+              patch: |
+                - op: replace
+                  path: /spec/rules
+                  value:
+                    - host: dimora.pi
+                      http:
+                        paths:
+                          - path: /
+                            pathType: Prefix
+                            backend:
+                              service:
+                                name: home-keep
+                                port:
+                                  number: 8080
+                    - host: home-keep.pi
+                      http:
+                        paths:
+                          - path: /
+                            pathType: Prefix
+                            backend:
+                              service:
+                                name: home-keep
+                                port:
+                                  number: 8080
+                - op: add
+                  path: /metadata/annotations/traefik.ingress.kubernetes.io~1router.priority
+                  value: "100"
+    {{- else if eq .name "llm-router" }}
+      syncPolicy:
         syncOptions:
           - RespectIgnoreDifferences=true
       ignoreDifferences:
