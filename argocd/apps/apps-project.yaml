@@ -20,4 +20,8 @@ spec:
       namespace: llm-router
     - server: https://kubernetes.default.svc
       namespace: dimora
-  clusterResourceWhitelist: []
+    - server: https://kubernetes.default.svc
+      namespace: kube-system
+  clusterResourceWhitelist:
+    - group: ""
+      kind: PersistentVolume
