@@ -82,11 +82,16 @@ spec:
                   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
                   partial="/backups/cluster-${stamp}.sql.partial"
                   final="/backups/cluster-${stamp}.sql.gz"
-                  pg_dumpall --no-role-passwords > "${partial}"
+                  pg_dumpall > "${partial}"
                   gzip "${partial}"
                   gzip -t "${partial}.gz"
                   mv "${partial}.gz" "${final}"
-                  find /backups -type f -name 'cluster-*.sql.gz' -mtime +14 -delete
+                  # Retain existing files if the policy has not been provisioned.
+                  if days="$(psql -XAt -v ON_ERROR_STOP=1 -d appdb -c 'SELECT keep_daily FROM backup_settings WHERE id=1')" && [ "$days" -gt 0 ]; then
+                    find /backups -type f \( -name 'cluster-*.sql.gz' -o -name '*.sql.partial' -o -name '*.sql.partial.gz' \) -mtime "+$days" -delete
+                  else
+                    echo "Daily retention unavailable or disabled, skipping local pruning" >&2
+                  fi
               env:
                 - name: PGHOST
                   value: postgres.database.svc.cluster.local

@@ -73,6 +73,7 @@ kubeApiServer:
 
 prometheus:
   prometheusSpec:
+    enableAdminAPI: true
     serviceMonitorSelectorNilUsesHelmValues: false
     serviceMonitorNamespaceSelector: {}
     nodeSelector:
