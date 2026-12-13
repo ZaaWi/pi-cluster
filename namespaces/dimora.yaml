@@ -24,8 +24,8 @@ spec:
     requests.memory: 2Gi
     limits.cpu: "2"
     limits.memory: 4Gi
-    persistentvolumeclaims: "2"
-    requests.storage: 8Gi
+    persistentvolumeclaims: "4"
+    requests.storage: 50Gi
 ---
 apiVersion: v1
 kind: LimitRange
