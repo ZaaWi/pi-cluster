@@ -30,6 +30,10 @@ spec:
         port: 8000
         containerPort: 8000
         hostPort: 80
+        transport:
+          respondingTimeouts:
+            readTimeout: 0
+            idleTimeout: 180
         forwardedHeaders:
           insecure: false
           trustedIPs: []
@@ -37,6 +41,10 @@ spec:
         port: 8443
         containerPort: 8443
         hostPort: 443
+        transport:
+          respondingTimeouts:
+            readTimeout: 0
+            idleTimeout: 180
         forwardedHeaders:
           insecure: false
           trustedIPs: []
