@@ -15,6 +15,8 @@ PostgreSQL keeps durable application data on the Vaio and a daily compressed dum
 
 LAN clients use CoreDNS on `192.168.10.189` over TCP or UDP port 53. CoreDNS answers `.pi` A queries locally and forwards other domains to Cloudflare over DNS-over-TLS. Its forwarding cache can serve stale answers for up to one hour while refreshing upstream.
 
+Traefik runs on both nodes and accepts LAN connections directly on TCP host ports 80 and 443. Its ClusterIP Service keeps internal routing available without K3s ServiceLB rewriting client addresses. Traefik trusts no incoming forwarded headers. JSON access logs retain the client address and port, request host and response status.
+
 Traefik routes `argocd.pi` to Argo CD. For `grafana.pi`, the Ingress targets a selectorless Service with an EndpointSlice pointing to host Grafana at `192.168.10.189:3000`. The Helm stack runs Prometheus under release `kps`, with its bundled Grafana disabled.
 
 ## GitOps layout
@@ -22,6 +24,7 @@ Traefik routes `argocd.pi` to Argo CD. For `grafana.pi`, the Ingress targets a s
 | Path | Contents |
 | --- | --- |
 | [`database/`](database/) | PostgreSQL, Redis, storage, backups, network policies, and credential examples. Kustomize includes the deployable resources. |
+| [`kube-system/traefik/`](kube-system/traefik/) | K3s HelmChartConfig for Traefik. Apply from the repository root with `kubectl apply -k kube-system/traefik` against the cluster. K3s reconciles the chart outside Argo CD. |
 | [`lan-dns/`](lan-dns/) | CoreDNS deployment, LoadBalancer, and Prometheus ServiceMonitor. |
 | [`monitoring/`](monitoring/) | Helm overrides, exported Grafana dashboards, host Compose configuration, and the Grafana Ingress. |
 | [`argocd/`](argocd/) | Argo CD install overlay, LAN Ingress, AppProjects, Applications, and the app ApplicationSet. |

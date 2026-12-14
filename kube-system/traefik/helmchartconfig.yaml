@@ -1,0 +1,46 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    deployment:
+      kind: DaemonSet
+    updateStrategy:
+      type: RollingUpdate
+      rollingUpdate:
+        # Each host port can belong to only one pod per node.
+        maxSurge: 0
+        maxUnavailable: 1
+    podSecurityContext:
+      runAsUser: 65532
+    service:
+      spec:
+        type: ClusterIP
+    ports:
+      web:
+        port: 8000
+        containerPort: 8000
+        hostPort: 80
+        forwardedHeaders:
+          insecure: false
+          trustedIPs: []
+      websecure:
+        port: 8443
+        containerPort: 8443
+        hostPort: 443
+        forwardedHeaders:
+          insecure: false
+          trustedIPs: []
+    logs:
+      access:
+        enabled: true
+        format: json
+        fields:
+          general:
+            defaultmode: drop
+            names:
+              ClientAddr: keep
+              RequestHost: keep
+              DownstreamStatus: keep
