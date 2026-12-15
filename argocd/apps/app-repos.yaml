@@ -42,7 +42,10 @@ spec:
           prune: false
           selfHeal: false
   templatePatch: |
-    {{- if eq .name "pi-mix" }}
+    {{- if eq .name "backops" }}
+    spec:
+      project: backops
+    {{- else if eq .name "pi-mix" }}
     spec:
       source:
         directory:

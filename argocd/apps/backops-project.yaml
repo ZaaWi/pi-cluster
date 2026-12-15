@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: backops
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  sourceRepos:
+    - https://github.com/ZaaWi/pi-backops.git
+  destinations:
+    - {server: https://kubernetes.default.svc, namespace: backops}
+    - {server: https://kubernetes.default.svc, namespace: kube-system}
+    - {server: https://kubernetes.default.svc, namespace: database}
+    - {server: https://kubernetes.default.svc, namespace: monitoring}
+    - {server: https://kubernetes.default.svc, namespace: llm-router}
+    - {server: https://kubernetes.default.svc, namespace: pi-mix}
+    - {server: https://kubernetes.default.svc, namespace: dimora}
+  clusterResourceWhitelist:
+    - {group: "", kind: PersistentVolume}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRole}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
