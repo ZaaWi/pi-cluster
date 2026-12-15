@@ -28,7 +28,7 @@ spec:
         app.kubernetes.io/part-of: pi-cluster
         app.kubernetes.io/managed-by: argocd
     spec:
-      project: apps
+      project: '{{ if eq .name "backops" }}backops{{ else }}apps{{ end }}'
       destination:
         server: https://kubernetes.default.svc
         namespace: '{{ .name }}'
@@ -42,10 +42,7 @@ spec:
           prune: false
           selfHeal: false
   templatePatch: |
-    {{- if eq .name "backops" }}
-    spec:
-      project: backops
-    {{- else if eq .name "pi-mix" }}
+    {{- if eq .name "pi-mix" }}
     spec:
       source:
         directory:
