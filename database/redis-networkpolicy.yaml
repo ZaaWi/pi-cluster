@@ -18,9 +18,6 @@ spec:
           kubernetes.io/metadata.name: database
     - namespaceSelector:
         matchLabels:
-          kubernetes.io/metadata.name: iot
-    - namespaceSelector:
-        matchLabels:
           homelab/database-access: 'true'
     - namespaceSelector:
         matchLabels:
