@@ -20,6 +20,8 @@ spec:
             repoURL: https://github.com/ZaaWi/llm-router.git
           - name: dimora
             repoURL: https://github.com/ZaaWi/dimora.git
+          - name: dataops
+            repoURL: https://github.com/ZaaWi/pi-dataops.git
   template:
     metadata:
       name: '{{ .name }}'

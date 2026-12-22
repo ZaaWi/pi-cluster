@@ -6,3 +6,4 @@ resources:
   - llm-router.yaml
   - llm-router-opencode-access.yaml
   - dimora.yaml
+  - dataops.yaml

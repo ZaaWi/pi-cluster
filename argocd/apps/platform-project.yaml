@@ -27,6 +27,8 @@ spec:
       namespace: llm-router
     - server: https://kubernetes.default.svc
       namespace: dimora
+    - server: https://kubernetes.default.svc
+      namespace: dataops
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"

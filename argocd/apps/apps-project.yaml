@@ -11,6 +11,7 @@ spec:
     - https://github.com/ZaaWi/pi-backops.git
     - https://github.com/ZaaWi/llm-router.git
     - https://github.com/ZaaWi/dimora.git
+    - https://github.com/ZaaWi/pi-dataops.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: pi-mix
@@ -20,6 +21,8 @@ spec:
       namespace: llm-router
     - server: https://kubernetes.default.svc
       namespace: dimora
+    - server: https://kubernetes.default.svc
+      namespace: dataops
     - server: https://kubernetes.default.svc
       namespace: kube-system
   clusterResourceWhitelist:
